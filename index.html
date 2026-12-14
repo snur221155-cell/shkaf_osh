@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Эмерек Заказдары — Биржа</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0 0 6px;
+    }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 14px;
+      margin: 0 0 20px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+    button {
+      margin-top: 14px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .order-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .order-type {
+      font-weight: 700;
+      color: #60a5fa;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #065f46;
+      color: #a7f3d0;
+    }
+    .badge.taken {
+      background: #78350f;
+      color: #fde68a;
+    }
+    .meta {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin: 4px 0;
+    }
+    .take-btn {
+      margin-top: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: #059669;
+    }
+    .take-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Мебель Заказ & Усталар</h1>
+    <p class="subtitle">Кардар заказ берет — мебельщик жасап, жеткирип, орнотуп берет.</p>
+
+    <div class="card">
+      <h2>Жаңы заказ берүү (Кардар үчүн)</h2>
+      <form id="orderForm">
+        <label for="furnitureType">Эмеректин түрү</label>
+        <select id="furnitureType" required>
+          <option value="Ашкана гарнитуру">Ашкана гарнитуру</option>
+          <option value="Шкаф-купе">Шкаф-купе</option>
+          <option value="Керебет">Керебет</option>
+          <option value="Стол / Офис эмереги">Стол / Офис эмереги</option>
+          <option value="Башка эмерек">Башка эмерек</option>
+        </select>
+
+        <label for="location">Шаар / Район</label>
+        <input type="text" id="location" placeholder="Мисалы: Бишкек, Свердлов району" required>
+
+        <label for="details">Өлчөмү, материал жана каалоолор</label>
+        <textarea id="details" placeholder="Мисалы: Узундугу 2.4 м, ЛДСП, ак жана эмен түсүндө, орнотуу керек"></textarea>
+
+        <label for="phone">Байланыш номери / WhatsApp</label>
+        <input type="text" id="phone" placeholder="Мисалы: +996 700 000 000" required>
+
+        <button type="submit">Заказды жарыялоо</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Ачык заказдар (Мебельщиктер үчүн)</h2>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "furniture_orders_v1";
+    const form = document.getElementById("orderForm");
+    const ordersList = document.getElementById("ordersList");
+
+    const defaultOrders = [
+      {
+        id: 1,
+        type: "Шкаф-купе",
+        location: "Бишкек, 7-кичи район",
+        details: "Бийиктиги 2.4 м, туурасы 1.8 м, күзгүлүү эшик, орнотуу менен.",
+        phone: "+996 555 123 456",
+        taken: false
+      }
+    ];
+
+    function loadOrders() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultOrders));
+        return defaultOrders;
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
+
+    function renderOrders() {
+      const orders = loadOrders();
+      if (orders.length === 0) {
+        ordersList.innerHTML = "<p class='meta'>Азырынча заказдар жок.</p>";
+        return;
+      }
+
+      ordersList.innerHTML = orders.map(order => `
+        <div class="order-item">
+          <div class="order-header">
+            <span class="order-type">${order.type}</span>
+            <span class="badge ${order.taken ? "taken" : ""}">
+              ${order.taken ? "Уста алды" : "Ачык заказ"}
+            </span>
+          </div>
+          <div class="meta"><strong>Жайгашкан жери:</strong> ${order.location}</div>
+          ${order.details ? `<div class="meta"><strong>Маалымат:</strong> ${order.details}</div>` : ""}
+          <div class="meta"><strong>Байланыш:</strong> ${order.phone}</div>
+          <button class="take-btn" onclick="takeOrder(${order.id})" ${order.taken ? "disabled" : ""}>
+            ${order.taken ? "Бул заказ алынган" : "Заказды алуу (Жасап, орнотуу)"}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    window.takeOrder = function(id) {
+      const orders = loadOrders().map(o => o.id === id ? { ...o, taken: true } : o);
+      saveOrders(orders);
+      renderOrders();
+    };
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const newOrder = {
+        id: Date.now(),
+        type: document.getElementById("furnitureType").value,
+        location: document.getElementById("location").value.trim(),
+        details: document.getElementById("details").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        taken: false
+      };
+      const orders = [newOrder, ...loadOrders()];
+      saveOrders(orders);
+      form.reset();
+      renderOrders();
+    });
+
+    renderOrders();
+  </script>
+</body>
+</html>
