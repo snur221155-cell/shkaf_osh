@@ -783,6 +783,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_p5dj40nkHbpAWn3pvN5q3g_hSfZQ9Bv'
     if (currentCompany) {
       showFeed();
     }
-  </script>
+  </script>  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/shkaf_osh/sw.js");
+    });
+  }
+</script>
+
 </body>
 </html>
