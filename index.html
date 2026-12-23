@@ -617,7 +617,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_p5dj40nkHbpAWn3pvN5q3g_hSfZQ9Bv'
               <div class="card-price">${escapeHtml(p.price)}</div>
             </div>
             <div class="card-desc">${escapeHtml(p.description || '')}</div>
-            <div class="card-actions">
+            <div class="card-actions"> <button type="button" onclick="deleteCard(this, ${p.id})">Удалить</button>
+
               <a class="act-btn wa" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
               <button class="act-btn" onclick="openChatModal('${escapeHtml(p.name)}')">Чат</button>
               <button class="act-btn" onclick="toggleComments('${p.id}')">Коммент (${pComments.length})</button>
