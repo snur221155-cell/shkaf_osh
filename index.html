@@ -775,6 +775,14 @@ const SUPABASE_ANON_KEY = 'sb_publishable_p5dj40nkHbpAWn3pvN5q3g_hSfZQ9Bv'
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
+async function deleteCard(btn, id) {
+  if (!confirm('Өчүрөсүзбү?')) return;
+  if (typeof sb !== 'undefined' && sb && id) {
+    await sb.from('posts').delete().eq('id', id);
+  }
+  const card = btn.closest('.card') || btn.parentElement;
+  if (card) card.remove();
+}
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
