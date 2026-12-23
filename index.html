@@ -1,237 +1,786 @@
 <!DOCTYPE html>
 <html lang="ky">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Эмерек Заказдары — Биржа</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Соода Платформасы</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --g1: #22d37b;
+      --g2: #00b85c;
+      --g3: #00994d;
+      --white: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --soft: #ecfdf5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,0.22), transparent 36%),
+        radial-gradient(circle at 92% 85%, rgba(0,80,40,0.28), transparent 42%),
+        linear-gradient(155deg, var(--g1) 0%, var(--g2) 55%, var(--g3) 100%);
     }
-    .container {
-      max-width: 640px;
-      margin: 0 auto;
-    }
-    h1 {
-      font-size: 22px;
-      margin: 0 0 6px;
-    }
-    .subtitle {
-      color: #94a3b8;
-      font-size: 14px;
-      margin: 0 0 20px;
-    }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    h2 {
-      font-size: 17px;
-      margin: 0 0 12px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-      margin-top: 10px;
-    }
-    input, select, textarea {
+
+    .phone-shell {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 14px;
+      max-width: 430px;
+      min-height: 92vh;
+      border-radius: 30px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+      background:
+        radial-gradient(circle at 10% 5%, rgba(255,255,255,0.22), transparent 34%),
+        linear-gradient(160deg, var(--g1) 0%, var(--g2) 60%, var(--g3) 100%);
+      display: flex;
+      flex-direction: column;
     }
-    textarea {
-      min-height: 75px;
-      resize: vertical;
+
+    /* 1-ЭКРАН: КАТТОО */
+    #registerScreen {
+      padding: 20px 18px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    button {
-      margin-top: 14px;
+
+    .reg-card {
       width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      background: #2563eb;
-      color: white;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--white);
+      border-radius: 26px;
+      padding: 22px 20px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
     }
-    button:hover {
-      background: #1d4ed8;
-    }
-    .order-item {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .order-header {
+
+    .reg-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 18px;
     }
-    .order-type {
+
+    .circle-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid #dbeafe;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .reg-title { font-size: 30px; font-weight: 800; line-height: 1.1; color: var(--ink); margin-bottom: 8px; }
+    .reg-sub { font-size: 14px; color: var(--muted); margin-bottom: 18px; line-height: 1.35; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .input {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      padding: 0 14px;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      background: #fff;
+    }
+    .input:focus { border-color: var(--g2); box-shadow: 0 0 0 3px rgba(0,184,92,0.16); }
+
+    .phone-row {
+      display: flex;
+      height: 48px;
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .phone-row:focus-within { border-color: var(--g2); box-shadow: 0 0 0 3px rgba(0,184,92,0.16); }
+    .flag-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
       font-weight: 700;
-      color: #60a5fa;
+      font-size: 15px;
+      border-right: 1.5px solid #e2e8f0;
+      background: #f8fafc;
     }
-    .badge {
-      font-size: 12px;
-      padding: 3px 8px;
+    .phone-row input { flex: 1; border: none; padding: 0 12px; font-size: 15px; outline: none; }
+
+    .primary-btn {
+      width: 100%;
+      height: 52px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 16px;
+      background: #cbd5e1;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: not-allowed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .primary-btn.ready {
+      background: linear-gradient(90deg, #16c76e, #00a854);
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(0, 168, 84, 0.35);
+    }
+
+    /* 2-ЭКРАН: ВИТРИНА */
+    #feedScreen {
+      display: none;
+      flex-direction: column;
+      padding: 16px 14px 20px;
+      gap: 14px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .capsule-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 62px;
       border-radius: 999px;
-      background: #065f46;
-      color: #a7f3d0;
+      padding: 0 10px;
+      background: linear-gradient(90deg, #1ed479, #00b259);
+      border: 2px solid rgba(255,255,255,0.45);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .badge.taken {
-      background: #78350f;
-      color: #fde68a;
+
+    .cap-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #00a854;
+      font-size: 28px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    .meta {
+
+    .cap-title {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      flex: 1;
+    }
+
+    .cap-right { display: flex; align-items: center; gap: 6px; }
+
+    .chat-pill {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .prof-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .product-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.18);
+    }
+
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #f1f5f9;
+      border: 2px dashed #16c76e;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .photo-box.filled { border: none; background: #000; }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .photo-box.filled img { display: block; }
+    .photo-box.filled .photo-hint { display: none; }
+    .photo-hint { text-align: center; color: #00994d; font-weight: 700; font-size: 14px; }
+
+    .card-meta { padding: 10px 4px 2px; }
+    .card-seller { font-size: 11.5px; font-weight: 700; color: #00994d; margin-bottom: 3px; }
+    .card-top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .card-name { font-size: 17px; font-weight: 800; color: var(--ink); }
+    .card-price { font-size: 16px; font-weight: 800; color: #00994d; white-space: nowrap; }
+    .card-desc { font-size: 13px; color: #334155; margin-top: 5px; line-height: 1.4; white-space: pre-line; }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      flex: 1;
+      min-width: 85px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1.5px solid #bbf7d0;
+      background: var(--soft);
+      color: #065f46;
       font-size: 13px;
-      color: #cbd5e1;
-      margin: 4px 0;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .take-btn {
-      margin-top: 8px;
-      padding: 8px 12px;
+    .act-btn.wa {
+      background: #25d366;
+      border-color: #25d366;
+      color: #fff;
+    }
+
+    .comments-box {
+      margin-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+      display: none;
+    }
+    .comments-box.open { display: block; }
+    .comment-item {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .comment-item small { color: var(--muted); display: block; margin-bottom: 2px; }
+    .comment-form { display: flex; gap: 6px; }
+    .comment-form input {
+      flex: 1;
+      height: 36px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 0 10px;
       font-size: 13px;
-      background: #059669;
+      outline: none;
     }
-    .take-btn:disabled {
-      background: #334155;
-      color: #94a3b8;
-      cursor: default;
+    .comment-form button {
+      height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 10px;
+      background: #00a854;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
     }
+
+    /* МОДАЛДАР */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 60;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 12px;
+    }
+    .modal.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.28);
+    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .sheet-head h3 { font-size: 18px; color: var(--ink); }
+    .x-btn { border: none; background: #f1f5f9; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+
+    .chat-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; margin-bottom: 10px; }
+    .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13.5px; line-height: 1.35; }
+    .msg.me { align-self: flex-end; background: #dcfce7; color: #064e3b; }
+    .msg.them { align-self: flex-start; background: #f1f5f9; color: var(--ink); }
+    .msg small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+    .status-pill { text-align: center; color: #fff; font-size: 12px; opacity: 0.9; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Мебель Заказ & Усталар</h1>
-    <p class="subtitle">Кардар заказ берет — мебельщик жасап, жеткирип, орнотуп берет.</p>
 
-    <div class="card">
-      <h2>Жаңы заказ берүү (Кардар үчүн)</h2>
-      <form id="orderForm">
-        <label for="furnitureType">Эмеректин түрү</label>
-        <select id="furnitureType" required>
-          <option value="Ашкана гарнитуру">Ашкана гарнитуру</option>
-          <option value="Шкаф-купе">Шкаф-купе</option>
-          <option value="Керебет">Керебет</option>
-          <option value="Стол / Офис эмереги">Стол / Офис эмереги</option>
-          <option value="Башка эмерек">Башка эмерек</option>
-        </select>
+  <div class="phone-shell">
+    <!-- 1-ЭКРАН -->
+    <section id="registerScreen">
+      <div class="reg-card">
+        <div class="reg-top">
+          <button class="circle-icon-btn" onclick="alert('Бул башкы каттоо экраны.')" title="Артка">&#8592;</button>
+          <button class="circle-icon-btn" onclick="alert('1. Компаниянын аты\n2. Жайгашкан жери\n3. Жетекчинин аты-жөнү\n4. +996 номери')" title="Жардам">?</button>
+        </div>
 
-        <label for="location">Шаар / Район</label>
-        <input type="text" id="location" placeholder="Мисалы: Бишкек, Свердлов району" required>
+        <h1 class="reg-title">Компанияны каттоо</h1>
+        <p class="reg-sub">Соода платформасында иштөө үчүн маалыматтарды толтуруңуз</p>
 
-        <label for="details">Өлчөмү, материал жана каалоолор</label>
-        <textarea id="details" placeholder="Мисалы: Узундугу 2.4 м, ЛДСП, ак жана эмен түсүндө, орнотуу керек"></textarea>
+        <div class="field">
+          <label for="companyInput">1. Компаниянын аталышы</label>
+          <input id="companyInput" class="input" placeholder="Шкаф ош" />
+        </div>
+        <div class="field">
+          <label for="locationInput">2. Жайгашкан жери</label>
+          <input id="locationInput" class="input" placeholder="Ош обл" />
+        </div>
+        <div class="field">
+          <label for="directorInput">3. Жетекчинин аты-жөнү</label>
+          <input id="directorInput" class="input" placeholder="Аты-жөнүңүз" />
+        </div>
+        <div class="field">
+          <label for="phoneInput">4. Байланыш телефону</label>
+          <div class="phone-row">
+            <div class="flag-box"><span>🇰🇬</span><span>+996</span></div>
+            <input id="phoneInput" type="tel" maxlength="13" placeholder="(770) 221 155" />
+          </div>
+        </div>
 
-        <label for="phone">Байланыш номери / WhatsApp</label>
-        <input type="text" id="phone" placeholder="Мисалы: +996 700 000 000" required>
+        <button id="continueBtn" class="primary-btn" disabled>Улантуу &rarr;</button>
+      </div>
+    </section>
 
-        <button type="submit">Заказды жарыялоо</button>
-      </form>
+    <!-- 2-ЭКРАН -->
+    <section id="feedScreen">
+      <header class="capsule-bar">
+        <button class="cap-btn" onclick="openAddModal()" title="Товар кошуу">+</button>
+        <div class="cap-title" id="topTitle">Шкаф ош</div>
+        <div class="cap-right">
+          <button class="chat-pill" onclick="openChatModal()">Чат</button>
+          <button class="prof-ring" onclick="openProfileModal()" title="Профиль">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="status-pill" id="syncStatus">Жүктөлүүдө...</div>
+      <main id="cardsContainer"></main>
+    </section>
+  </div>
+
+  <!-- ТОВАР КОШУУ МОДАЛЫ -->
+  <div class="modal" id="addModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Жаңы товар кошуу</h3>
+        <button class="x-btn" onclick="closeModal('addModal')">&times;</button>
+      </div>
+      <div class="field">
+        <label>Товардын сүрөтү</label>
+        <label class="photo-box" id="newPhotoBox">
+          <input type="file" accept="image/*" hidden onchange="handleNewPhoto(this)" />
+          <img id="newPhotoImg" alt="Алдын ала көрүү" />
+          <div class="photo-hint">+ Сүрөт тандоо</div>
+        </label>
+      </div>
+      <div class="field">
+        <label for="prodName">Аталышы</label>
+        <input id="prodName" class="input" placeholder="Мисалы: Шкаф-купе" />
+      </div>
+      <div class="field">
+        <label for="prodPrice">Баасы</label>
+        <input id="prodPrice" class="input" placeholder="Мисалы: 25 000 сом" />
+      </div>
+      <div class="field">
+        <label for="prodDesc">Описание (сүрөттөмө)</label>
+        <textarea id="prodDesc" class="input" style="height:82px;padding-top:10px;resize:none;" placeholder="Өлчөмү, материалы, жеткирүү..."></textarea>
+      </div>
+      <button id="saveProdBtn" class="primary-btn ready" onclick="saveProduct()">Сактоо жана жарыялоо</button>
     </div>
+  </div>
 
-    <div class="card">
-      <h2>Ачык заказдар (Мебельщиктер үчүн)</h2>
-      <div id="ordersList"></div>
+  <!-- ПРОФИЛЬ МОДАЛЫ -->
+  <div class="modal" id="profileModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Компаниянын профили</h3>
+        <button class="x-btn" onclick="closeModal('profileModal')">&times;</button>
+      </div>
+      <p style="margin-bottom:8px;"><b>Аталышы:</b> <span id="pCompany"></span></p>
+      <p style="margin-bottom:8px;"><b>Жайгашкан жери:</b> <span id="pLocation"></span></p>
+      <p style="margin-bottom:8px;"><b>Жетекчи:</b> <span id="pDirector"></span></p>
+      <p style="margin-bottom:14px;"><b>Телефон:</b> <span id="pPhone"></span></p>
+      <button class="primary-btn ready" onclick="editCompany()">Маалыматты өзгөртүү</button>
+    </div>
+  </div>
+
+  <!-- ЧАТ МОДАЛЫ -->
+  <div class="modal" id="chatModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Жалпы соода чаты</h3>
+        <button class="x-btn" onclick="closeModal('chatModal')">&times;</button>
+      </div>
+      <div class="chat-list" id="chatList"></div>
+      <div class="comment-form">
+        <input id="chatInput" placeholder="Билдирүү жазыңыз..." />
+        <button onclick="sendChat()">Жөнөт</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "furniture_orders_v1";
-    const form = document.getElementById("orderForm");
-    const ordersList = document.getElementById("ordersList");
+    // БУЛ ЭКИ МААНИНИ ӨЗҮҢҮЗДҮН SUPABASE ДОЛБООРУҢУЗДАН АЛЫП КОЮҢУЗ:
+    const SUPABASE_URL = 'https://vspqxtahcbvjdvgogvsu.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_p5dj40nkHbpAWn3pvN5q3g_hSfZQ9Bv'
 
-    const defaultOrders = [
-      {
-        id: 1,
-        type: "Шкаф-купе",
-        location: "Бишкек, 7-кичи район",
-        details: "Бийиктиги 2.4 м, туурасы 1.8 м, күзгүлүү эшик, орнотуу менен.",
-        phone: "+996 555 123 456",
-        taken: false
-      }
-    ];
+    
 
-    function loadOrders() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultOrders));
-        return defaultOrders;
-      }
-      return JSON.parse(saved);
+    const isConfigured = !SUPABASE_URL.includes('YOUR-PROJECT-ID');
+    const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const COMPANY_KEY = 'trade_company_profile';
+    let currentCompany = JSON.parse(localStorage.getItem(COMPANY_KEY) || 'null');
+    let productsList = [];
+    let commentsMap = {};
+    let messagesList = [];
+    let selectedFile = null;
+
+    // 1-экран валидация
+    const companyInput = document.getElementById('companyInput');
+    const locationInput = document.getElementById('locationInput');
+    const directorInput = document.getElementById('directorInput');
+    const phoneInput = document.getElementById('phoneInput');
+    const continueBtn = document.getElementById('continueBtn');
+
+    function formatPhone(val) {
+      const d = val.replace(/\D/g, '').slice(0, 9);
+      let out = '';
+      if (d.length > 0) out = '(' + d.slice(0, 3);
+      if (d.length >= 4) out += ') ' + d.slice(3, 6);
+      if (d.length >= 7) out += ' ' + d.slice(6, 9);
+      return out;
     }
 
-    function saveOrders(orders) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    function checkReg() {
+      const ok =
+        companyInput.value.trim().length > 1 &&
+        locationInput.value.trim().length > 1 &&
+        directorInput.value.trim().length > 1 &&
+        phoneInput.value.replace(/\D/g, '').length === 9;
+      continueBtn.disabled = !ok;
+      continueBtn.classList.toggle('ready', ok);
     }
 
-    function renderOrders() {
-      const orders = loadOrders();
-      if (orders.length === 0) {
-        ordersList.innerHTML = "<p class='meta'>Азырынча заказдар жок.</p>";
+    phoneInput.addEventListener('input', e => {
+      e.target.value = formatPhone(e.target.value);
+      checkReg();
+    });
+    [companyInput, locationInput, directorInput].forEach(el => el.addEventListener('input', checkReg));
+
+    continueBtn.addEventListener('click', async () => {
+      if (continueBtn.disabled) return;
+      currentCompany = {
+        name: companyInput.value.trim(),
+        location: locationInput.value.trim(),
+        director: directorInput.value.trim(),
+        phone: '+996 ' + phoneInput.value.trim()
+      };
+      localStorage.setItem(COMPANY_KEY, JSON.stringify(currentCompany));
+
+      if (sb) {
+        await sb.from('companies').insert([currentCompany]);
+      }
+      showFeed();
+    });
+
+    async function showFeed() {
+      document.getElementById('registerScreen').style.display = 'none';
+      document.getElementById('feedScreen').style.display = 'flex';
+      document.getElementById('topTitle').textContent = currentCompany?.name || 'Соода';
+
+      const statusEl = document.getElementById('syncStatus');
+      if (!sb) {
+        statusEl.textContent = 'Supabase ачкычтары коюла элек (демо режим)';
         return;
       }
 
-      ordersList.innerHTML = orders.map(order => `
-        <div class="order-item">
-          <div class="order-header">
-            <span class="order-type">${order.type}</span>
-            <span class="badge ${order.taken ? "taken" : ""}">
-              ${order.taken ? "Уста алды" : "Ачык заказ"}
-            </span>
-          </div>
-          <div class="meta"><strong>Жайгашкан жери:</strong> ${order.location}</div>
-          ${order.details ? `<div class="meta"><strong>Маалымат:</strong> ${order.details}</div>` : ""}
-          <div class="meta"><strong>Байланыш:</strong> ${order.phone}</div>
-          <button class="take-btn" onclick="takeOrder(${order.id})" ${order.taken ? "disabled" : ""}>
-            ${order.taken ? "Бул заказ алынган" : "Заказды алуу (Жасап, орнотуу)"}
-          </button>
-        </div>
-      `).join("");
+      statusEl.textContent = 'Онлайн туташты • Коомдук лента';
+      await loadAllData();
+      subscribeRealtime();
     }
 
-    window.takeOrder = function(id) {
-      const orders = loadOrders().map(o => o.id === id ? { ...o, taken: true } : o);
-      saveOrders(orders);
-      renderOrders();
-    };
+    async function loadAllData() {
+      const [{ data: prods }, { data: comms }, { data: msgs }] = await Promise.all([
+        sb.from('products').select('*').order('created_at', { ascending: false }),
+        sb.from('comments').select('*').order('created_at', { ascending: true }),
+        sb.from('messages').select('*').order('created_at', { ascending: true }).limit(100)
+      ]);
 
-    form.addEventListener("submit", function(e) {
-      e.preventDefault();
-      const newOrder = {
-        id: Date.now(),
-        type: document.getElementById("furnitureType").value,
-        location: document.getElementById("location").value.trim(),
-        details: document.getElementById("details").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        taken: false
+      productsList = prods || [];
+      commentsMap = {};
+      (comms || []).forEach(c => {
+        if (!commentsMap[c.product_id]) commentsMap[c.product_id] = [];
+        commentsMap[c.product_id].push(c);
+      });
+      messagesList = msgs || [];
+
+      renderProducts();
+      renderChat();
+    }
+
+    function subscribeRealtime() {
+      sb.channel('public-trade-channel')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, loadAllData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, loadAllData)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+          messagesList.push(payload.new);
+          renderChat();
+        })
+        .subscribe();
+    }
+
+    function renderProducts() {
+      const wrap = document.getElementById('cardsContainer');
+      wrap.innerHTML = '';
+
+      if (!productsList.length) {
+        wrap.innerHTML = '<div class="product-card" style="text-align:center;color:#64748b;">Азырынча товар жок. Жогорудагы <b>+</b> баскычы аркылуу биринчи товарды кошуңуз.</div>';
+        return;
+      }
+
+      productsList.forEach(p => {
+        const rawDigits = (p.company_phone || '').replace(/\D/g, '');
+        const waText = encodeURIComponent(`Саламатсызбы! "${p.name}" (${p.price}) боюнча жазып жатам.`);
+        const waUrl = `https://wa.me/${rawDigits}?text=${waText}`;
+        const pComments = commentsMap[p.id] || [];
+
+        const card = document.createElement('article');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <div class="photo-box ${p.image_url ? 'filled' : ''}">
+            <img src="${p.image_url || ''}" alt="${escapeHtml(p.name)}" />
+            <div class="photo-hint">Сүрөт коюлган эмес</div>
+          </div>
+          <div class="card-meta">
+            <div class="card-seller">${escapeHtml(p.company_name || 'Сатуучу')}</div>
+            <div class="card-top-row">
+              <div class="card-name">${escapeHtml(p.name)}</div>
+              <div class="card-price">${escapeHtml(p.price)}</div>
+            </div>
+            <div class="card-desc">${escapeHtml(p.description || '')}</div>
+            <div class="card-actions">
+              <a class="act-btn wa" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
+              <button class="act-btn" onclick="openChatModal('${escapeHtml(p.name)}')">Чат</button>
+              <button class="act-btn" onclick="toggleComments('${p.id}')">Коммент (${pComments.length})</button>
+            </div>
+            <div class="comments-box" id="cbox-${p.id}">
+              <div>
+                ${pComments.map(c => `<div class="comment-item"><small>${escapeHtml(c.author)}</small>${escapeHtml(c.body)}</div>`).join('')}
+              </div>
+              <div class="comment-form">
+                <input id="cinput-${p.id}" placeholder="Комментарий жазыңыз..." />
+                <button onclick="addComment('${p.id}')">Кош</button>
+              </div>
+            </div>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    function openAddModal() {
+      selectedFile = null;
+      document.getElementById('newPhotoImg').src = '';
+      document.getElementById('newPhotoBox').classList.remove('filled');
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodPrice').value = '';
+      document.getElementById('prodDesc').value = '';
+      document.getElementById('addModal').classList.add('open');
+    }
+
+    function handleNewPhoto(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      selectedFile = file;
+      const r = new FileReader();
+      r.onload = () => {
+        document.getElementById('newPhotoImg').src = r.result;
+        document.getElementById('newPhotoBox').classList.add('filled');
       };
-      const orders = [newOrder, ...loadOrders()];
-      saveOrders(orders);
-      form.reset();
-      renderOrders();
-    });
+      r.readAsDataURL(file);
+    }
 
-    renderOrders();
+    async function saveProduct() {
+      if (!sb) return alert('Алгач Supabase URL жана Key коюңуз.');
+      const name = document.getElementById('prodName').value.trim();
+      const price = document.getElementById('prodPrice').value.trim() || 'Келишим баа';
+      const description = document.getElementById('prodDesc').value.trim();
+      if (!name) return alert('Товардын аталышын жазыңыз.');
+
+      const btn = document.getElementById('saveProdBtn');
+      btn.textContent = 'Жүктөлүүдө...';
+      btn.disabled = true;
+
+      try {
+        let image_url = '';
+        if (selectedFile) {
+          const ext = selectedFile.name.split('.').pop() || 'jpg';
+          const filePath = `items/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+          const { error: upErr } = await sb.storage.from('product-images').upload(filePath, selectedFile);
+          if (upErr) throw upErr;
+          const { data: pub } = sb.storage.from('product-images').getPublicUrl(filePath);
+          image_url = pub.publicUrl;
+        }
+
+        const { error } = await sb.from('products').insert([{
+          company_name: currentCompany.name,
+          company_phone: currentCompany.phone,
+          name,
+          price,
+          description,
+          image_url
+        }]);
+        if (error) throw error;
+
+        closeModal('addModal');
+        await loadAllData();
+      } catch (err) {
+        alert('Ката кетти: ' + err.message);
+      } finally {
+        btn.textContent = 'Сактоо жана жарыялоо';
+        btn.disabled = false;
+      }
+    }
+
+    function toggleComments(id) {
+      document.getElementById('cbox-' + id)?.classList.toggle('open');
+    }
+
+    async function addComment(productId) {
+      if (!sb) return;
+      const input = document.getElementById('cinput-' + productId);
+      const body = input.value.trim();
+      if (!body) return;
+      input.value = '';
+      await sb.from('comments').insert([{
+        product_id: productId,
+        author: currentCompany?.name || 'Колдонуучу',
+        body
+      }]);
+      await loadAllData();
+      document.getElementById('cbox-' + productId)?.classList.add('open');
+    }
+
+    function openProfileModal() {
+      const c = currentCompany || {};
+      document.getElementById('pCompany').textContent = c.name || '—';
+      document.getElementById('pLocation').textContent = c.location || '—';
+      document.getElementById('pDirector').textContent = c.director || '—';
+      document.getElementById('pPhone').textContent = c.phone || '—';
+      document.getElementById('profileModal').classList.add('open');
+    }
+
+    function editCompany() {
+      closeModal('profileModal');
+      const c = currentCompany || {};
+      companyInput.value = c.name || '';
+      locationInput.value = c.location || '';
+      directorInput.value = c.director || '';
+      phoneInput.value = (c.phone || '').replace(/^\+996\s*/, '');
+      checkReg();
+      document.getElementById('feedScreen').style.display = 'none';
+      document.getElementById('registerScreen').style.display = 'flex';
+    }
+
+    function openChatModal(prefillProduct = '') {
+      if (prefillProduct) {
+        document.getElementById('chatInput').value = `Саламатсызбы! "${prefillProduct}" боюнча сурайын дегем.`;
+      }
+      renderChat();
+      document.getElementById('chatModal').classList.add('open');
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatList');
+      const myName = currentCompany?.name || '';
+      box.innerHTML = messagesList.map(m => {
+        const isMe = m.sender_name === myName;
+        const t = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        return `<div class="msg ${isMe ? 'me' : 'them'}"><b>${escapeHtml(m.sender_name)}:</b> ${escapeHtml(m.body)}<small>${t}</small></div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChat() {
+      if (!sb) return;
+      const input = document.getElementById('chatInput');
+      const body = input.value.trim();
+      if (!body) return;
+      input.value = '';
+      await sb.from('messages').insert([{
+        sender_name: currentCompany?.name || 'Колдонуучу',
+        body
+      }]);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    if (currentCompany) {
+      showFeed();
+    }
   </script>
 </body>
 </html>
